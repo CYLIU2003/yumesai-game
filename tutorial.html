@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐱 あそびかた — コマンドで宝探し！</title>
+    <meta name="description" content="コマンドで宝探し！の遊び方を学ぼう">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Nunito', 'Hiragino Sans', 'Meiryo', sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            min-height: 100vh;
+            color: #333;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #fff;
+            font-size: 2.2rem;
+            font-weight: 900;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.3);
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            color: #e0d0ff;
+            font-size: 1rem;
+        }
+
+        /* Navigation */
+        .nav-btns {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.15);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: #fff;
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-2px);
+        }
+
+        .nav-btn.primary {
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            border: none;
+            box-shadow: 0 4px 15px rgba(255, 165, 0, 0.4);
+        }
+
+        .nav-btn.primary:hover {
+            box-shadow: 0 6px 20px rgba(255, 165, 0, 0.6);
+        }
+
+        /* Steps Container */
+        .steps {
+            max-width: 700px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Step Card */
+        .step-card {
+            background: #fff;
+            border-radius: 20px;
+            padding: 24px 28px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+            position: relative;
+            overflow: hidden;
+            animation: cardSlideIn 0.5s ease backwards;
+        }
+
+        .step-card:nth-child(1) {
+            animation-delay: 0.1s;
+        }
+
+        .step-card:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .step-card:nth-child(3) {
+            animation-delay: 0.3s;
+        }
+
+        .step-card:nth-child(4) {
+            animation-delay: 0.4s;
+        }
+
+        .step-card:nth-child(5) {
+            animation-delay: 0.5s;
+        }
+
+        .step-card:nth-child(6) {
+            animation-delay: 0.6s;
+        }
+
+        .step-card:nth-child(7) {
+            animation-delay: 0.7s;
+        }
+
+        @keyframes cardSlideIn {
+            0% {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .step-number {
+            position: absolute;
+            top: -5px;
+            left: -5px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: #fff;
+            font-size: 1.5rem;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .step-card h2 {
+            font-size: 1.3rem;
+            color: #764ba2;
+            margin-bottom: 10px;
+            padding-left: 40px;
+        }
+
+        .step-card p {
+            font-size: 1rem;
+            line-height: 1.8;
+            color: #555;
+        }
+
+        .step-card .highlight-text {
+            background: linear-gradient(135deg, #667eea20, #764ba220);
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-weight: 700;
+            color: #764ba2;
+        }
+
+        /* Mini Grid Demo */
+        .demo-area {
+            margin: 15px 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .mini-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 56px);
+            grid-template-rows: repeat(3, 56px);
+            gap: 2px;
+            border: 3px solid #aaa;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .mini-cell {
+            width: 56px;
+            height: 56px;
+            background: #c8e6a0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            position: relative;
+        }
+
+        .mini-cell.wall {
+            background: #2d5016;
+        }
+
+        .mini-cell .mini-player {
+            font-size: 1.8rem;
+            display: inline-block;
+            transition: all 0.4s ease;
+        }
+
+        /* Command Explanation */
+        .cmd-explain {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 12px 0;
+        }
+
+        .cmd-box {
+            flex: 1;
+            min-width: 140px;
+            padding: 14px;
+            border-radius: 12px;
+            text-align: center;
+            color: #fff;
+            font-weight: 700;
+        }
+
+        .cmd-box.green {
+            background: linear-gradient(135deg, #4CAF50, #388E3C);
+        }
+
+        .cmd-box.blue {
+            background: linear-gradient(135deg, #2196F3, #1976D2);
+        }
+
+        .cmd-box.orange {
+            background: linear-gradient(135deg, #FF9800, #F57C00);
+        }
+
+        .cmd-box .cmd-icon {
+            font-size: 2rem;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .cmd-box .cmd-name {
+            font-size: 1rem;
+        }
+
+        .cmd-box .cmd-desc {
+            font-size: 0.8rem;
+            opacity: 0.9;
+            margin-top: 4px;
+            font-weight: 400;
+        }
+
+        /* Animated Arrow */
+        .arrow-demo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: center;
+            margin: 10px 0;
+            flex-wrap: wrap;
+        }
+
+        .arrow-step {
+            background: #f0f0f0;
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            position: relative;
+        }
+
+        .arrow-step.active {
+            background: #764ba2;
+            color: #fff;
+            animation: pulse 1s ease infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1)
+            }
+
+            50% {
+                transform: scale(1.08)
+            }
+        }
+
+        .arrow-between {
+            font-size: 1.2rem;
+            color: #999;
+        }
+
+        /* Interactive Demo */
+        .interactive-demo {
+            background: #f8f5ff;
+            border: 2px solid #e0d0ff;
+            border-radius: 14px;
+            padding: 16px;
+            margin: 12px 0;
+        }
+
+        .demo-controls {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .demo-btn {
+            padding: 8px 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            color: #fff;
+            font-family: inherit;
+            transition: all 0.15s;
+        }
+
+        .demo-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .demo-btn:active {
+            transform: translateY(0);
+        }
+
+        .demo-btn.fwd {
+            background: #4CAF50;
+        }
+
+        .demo-btn.rt {
+            background: #2196F3;
+        }
+
+        .demo-btn.lt {
+            background: #FF9800;
+        }
+
+        .demo-btn.reset {
+            background: #95a5a6;
+        }
+
+        .demo-msg {
+            text-align: center;
+            margin-top: 8px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #764ba2;
+            min-height: 24px;
+        }
+
+        /* Star Rating Visual */
+        .star-explain {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin: 10px 0;
+        }
+
+        .star-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #f8f5ff;
+            padding: 8px 14px;
+            border-radius: 10px;
+        }
+
+        .star-row .stars {
+            font-size: 1.3rem;
+            min-width: 80px;
+        }
+
+        .star-row .star-desc {
+            font-size: 0.9rem;
+            color: #555;
+        }
+
+        /* Tips Box */
+        .tips-box {
+            background: linear-gradient(135deg, #fff3cd, #ffeaa7);
+            border-radius: 12px;
+            padding: 14px 18px;
+            margin: 12px 0;
+            border-left: 4px solid #FFD700;
+        }
+
+        .tips-box h3 {
+            color: #856404;
+            font-size: 1rem;
+            margin-bottom: 6px;
+        }
+
+        .tips-box ul {
+            padding-left: 20px;
+        }
+
+        .tips-box li {
+            color: #856404;
+            font-size: 0.9rem;
+            line-height: 1.7;
+        }
+
+        /* World Preview */
+        .world-preview {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin: 12px 0;
+        }
+
+        .world-chip {
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-bottom: 20px;
+        }
+
+        /* Illustration: walking cat */
+        .cat-walk {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 5px;
+            margin: 10px 0;
+            font-size: 1.8rem;
+        }
+
+        .cat-walk .path-cell {
+            width: 48px;
+            height: 48px;
+            background: #c8e6a0;
+            border: 2px solid #a0c878;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cat-walk .path-cell.active-cell {
+            background: #fff3cd;
+            border-color: #FFD700;
+        }
+
+        .cat-walk-anim {
+            animation: walkRight 3s ease infinite;
+        }
+
+        @keyframes walkRight {
+            0% {
+                transform: translateX(0);
+            }
+
+            30% {
+                transform: translateX(54px);
+            }
+
+            60% {
+                transform: translateX(108px);
+            }
+
+            100% {
+                transform: translateX(108px);
+            }
+        }
+
+        /* Responsive */
+        @media(max-width:600px) {
+            .header h1 {
+                font-size: 1.6rem;
+            }
+
+            .step-card {
+                padding: 18px 16px;
+            }
+
+            .step-card h2 {
+                font-size: 1.1rem;
+            }
+
+            .mini-grid {
+                grid-template-columns: repeat(3, 46px);
+                grid-template-rows: repeat(3, 46px);
+            }
+
+            .mini-cell {
+                width: 46px;
+                height: 46px;
+                font-size: 1.3rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <h1>📖 あそびかた</h1>
+        <p>コマンドで宝探し！のあそびかたをおぼえよう</p>
+    </div>
+
+    <div class="nav-btns">
+        <a class="nav-btn primary" href="main.html">🎮 ゲームであそぶ</a>
+    </div>
+
+    <div class="steps">
+
+        <!-- Step 1: ゲームの目的 -->
+        <div class="step-card">
+            <div class="step-number">1</div>
+            <h2>🎯 ゲームのもくてき</h2>
+            <p>
+                🐱<strong>ネコ</strong>を 💎<strong>宝物（たからもの）</strong>のところまで動かそう！<br>
+                ネコに<span class="highlight-text">コマンド（めいれい）</span>を出して、
+                順番（じゅんばん）にうごかすよ。<br>
+                これは<strong>プログラミング</strong>とおなじしくみだよ！
+            </p>
+            <div class="cat-walk">
+                <div class="path-cell active-cell"><span class="cat-walk-anim">🐱</span></div>
+                <div class="path-cell">⭐</div>
+                <div class="path-cell"></div>
+                <div class="path-cell">💎</div>
+            </div>
+            <p style="text-align:center;font-size:0.85rem;color:#999;">↑ ネコがみぎに進んで宝物をめざすよ！</p>
+        </div>
+
+        <!-- Step 2: コマンドの説明 -->
+        <div class="step-card">
+            <div class="step-number">2</div>
+            <h2>🎮 3つのコマンド</h2>
+            <p>ネコに出せるコマンドは<strong>3つ</strong>だけ！かんたんだよ。</p>
+            <div class="cmd-explain">
+                <div class="cmd-box green">
+                    <span class="cmd-icon">⬆️</span>
+                    <span class="cmd-name">まえにすすむ</span>
+                    <span class="cmd-desc">ネコが向いている方向に<br>1マスすすむ</span>
+                </div>
+                <div class="cmd-box blue">
+                    <span class="cmd-icon">➡️</span>
+                    <span class="cmd-name">みぎをむく</span>
+                    <span class="cmd-desc">その場で<br>みぎに90°回転</span>
+                </div>
+                <div class="cmd-box orange">
+                    <span class="cmd-icon">⬅️</span>
+                    <span class="cmd-name">ひだりをむく</span>
+                    <span class="cmd-desc">その場で<br>ひだりに90°回転</span>
+                </div>
+            </div>
+            <div class="tips-box">
+                <h3>💡 ポイント</h3>
+                <ul>
+                    <li>「みぎをむく」「ひだりをむく」は<strong>その場で回転するだけ</strong>！動かないよ。</li>
+                    <li>向きを変えてから「まえにすすむ」で移動しよう！</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Step 3: プログラムの作り方 -->
+        <div class="step-card">
+            <div class="step-number">3</div>
+            <h2>📝 プログラムをつくろう</h2>
+            <p>
+                コマンドボタンをおすと、<strong>プログラム</strong>にコマンドが追加されるよ。<br>
+                コマンドは<strong>上から順番（じゅんばん）に</strong>実行（じっこう）されるよ！
+            </p>
+            <div class="arrow-demo">
+                <div class="arrow-step" style="background:#388E3C;color:#fff">① ⬆️ まえにすすむ</div>
+                <div class="arrow-between">→</div>
+                <div class="arrow-step" style="background:#388E3C;color:#fff">② ⬆️ まえにすすむ</div>
+                <div class="arrow-between">→</div>
+                <div class="arrow-step" style="background:#1976D2;color:#fff">③ ➡️ みぎをむく</div>
+                <div class="arrow-between">→</div>
+                <div class="arrow-step" style="background:#388E3C;color:#fff">④ ⬆️ まえにすすむ</div>
+            </div>
+            <p style="text-align:center;font-size:0.85rem;color:#999;">↑ このじゅんばんでネコがうごくよ！</p>
+            <div class="tips-box">
+                <h3>💡 べんりなきのう</h3>
+                <ul>
+                    <li>コマンドの<strong>✕ボタン</strong>をおすと、そのコマンドを消せるよ</li>
+                    <li>コマンドを<strong>ドラッグ</strong>（つかんでうごかす）で、じゅんばんを変えられるよ</li>
+                    <li>「🗑️ けす」ボタンで全部けせるよ</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Step 4: じっこう -->
+        <div class="step-card">
+            <div class="step-number">4</div>
+            <h2>▶️ じっこうしよう！</h2>
+            <p>
+                プログラムができたら<span class="highlight-text">▶️ じっこう！</span>ボタンをおそう！<br>
+                ネコがプログラムのとおりに動くよ。ちゃんと宝物に着けるかな？
+            </p>
+            <div style="display:flex;gap:10px;justify-content:center;margin:12px 0;flex-wrap:wrap;">
+                <div
+                    style="background:#e74c3c;color:#fff;padding:12px 24px;border-radius:12px;font-weight:900;font-size:1.1rem;box-shadow:0 4px 12px rgba(231,76,60,0.3)">
+                    ▶️ じっこう！</div>
+                <div
+                    style="background:#95a5a6;color:#fff;padding:12px 24px;border-radius:12px;font-weight:900;font-size:1.1rem;">
+                    🗑️ けす</div>
+                <div
+                    style="background:#8e44ad;color:#fff;padding:12px 24px;border-radius:12px;font-weight:900;font-size:1.1rem;">
+                    🔄 リセット</div>
+            </div>
+            <p style="font-size:0.9rem;color:#555;">
+                💥 <strong>かべにぶつかったら？</strong> → コマンドをみなおして、もう1回ちょうせんしよう！<br>
+                😿 <strong>宝物にとどかなかったら？</strong> → コマンドをもっと追加しよう！
+            </p>
+        </div>
+
+        <!-- Step 5: やってみよう！ -->
+        <div class="step-card">
+            <div class="step-number">5</div>
+            <h2>🕹️ ためしてみよう！</h2>
+            <p>
+                下のミニゲームでれんしゅうしてみよう！<br>
+                🐱ネコを💎宝物まで動かしてみてね！
+            </p>
+            <div class="interactive-demo">
+                <div class="demo-area">
+                    <div class="mini-grid" id="demoGrid"></div>
+                </div>
+                <div class="demo-controls">
+                    <button class="demo-btn fwd" onclick="demoForward()">⬆️ まえにすすむ</button>
+                    <button class="demo-btn rt" onclick="demoRight()">➡️ みぎをむく</button>
+                    <button class="demo-btn lt" onclick="demoLeft()">⬅️ ひだりをむく</button>
+                    <button class="demo-btn reset" onclick="demoReset()">🔄 リセット</button>
+                </div>
+                <div class="demo-msg" id="demoMsg">🐱 ネコを💎まで動かそう！</div>
+            </div>
+        </div>
+
+        <!-- Step 6: スコアとコイン -->
+        <div class="step-card">
+            <div class="step-number">6</div>
+            <h2>⭐ スコアとコイン</h2>
+            <p>
+                クリアするとコマンドの数でスコアがつくよ！<br>
+                <strong>少ないコマンド</strong>でクリアするほど、たくさん⭐がもらえるよ！
+            </p>
+            <div class="star-explain">
+                <div class="star-row">
+                    <span class="stars">⭐⭐⭐</span>
+                    <span class="star-desc"><strong>パーフェクト！</strong> — もっとも少ないコマンドでクリア</span>
+                </div>
+                <div class="star-row">
+                    <span class="stars">⭐⭐☆</span>
+                    <span class="star-desc"><strong>すごい！</strong> — おしいけどクリア</span>
+                </div>
+                <div class="star-row">
+                    <span class="stars">⭐☆☆</span>
+                    <span class="star-desc"><strong>クリア！</strong> — もっと少なくできるかも？</span>
+                </div>
+            </div>
+            <p style="font-size:0.9rem;color:#555;">
+                マップにある ⭐<strong>コイン</strong> も集めてみよう！通り道にあるよ。
+            </p>
+        </div>
+
+        <!-- Step 7: ワールド紹介 -->
+        <div class="step-card">
+            <div class="step-number">7</div>
+            <h2>🗺️ 5つのワールド</h2>
+            <p>ぜんぶで<strong>10ステージ</strong>！5つのワールドを冒険しよう！</p>
+            <div class="world-preview">
+                <span class="world-chip" style="background:#4a7c23;">🌲 はじまりの森</span>
+                <span class="world-chip" style="background:#c2842f;">🏜️ あつあつさばく</span>
+                <span class="world-chip" style="background:#1a8fc4;">🌊 わくわくうみ</span>
+                <span class="world-chip" style="background:#1a1a4e;">🚀 ふしぎうちゅう</span>
+                <span class="world-chip" style="background:#8e2472;">🏰 ひみつのおしろ</span>
+            </div>
+            <p style="font-size:0.9rem;color:#555;">
+                だんだんむずかしくなるよ。ぜんぶクリアしたらキミは<strong>プログラミングの天才</strong>だ！🏆
+            </p>
+            <div class="tips-box">
+                <h3>💡 さいごのヒント</h3>
+                <ul>
+                    <li>むずかしかったら<strong>ヒント</strong>を読もう！（ゲーム画面のふきだしに出るよ）</li>
+                    <li>何度でもやりなおせるから、あきらめないで！</li>
+                    <li>⭐3つをめざして、何回もちょうせんしよう！</li>
+                </ul>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <a class="nav-btn primary" href="main.html" style="font-size:1.2rem;padding:14px 40px;">🎮 さっそくあそぶ！</a>
+        <p style="color:#e0d0ff;margin-top:15px;font-size:0.85rem;">🐱 コマンドで宝探し！ — プログラミング学習ゲーム</p>
+    </div>
+
+    <script>
+        // ===== INTERACTIVE MINI DEMO =====
+        const DEMO_GRID = [
+            [0, 0, 'G'],
+            [0, 1, 0],
+            ['S', 0, 0],
+        ];
+        const DEMO_DIRS = [{ dx: 0, dy: -1 }, { dx: 1, dy: 0 }, { dx: 0, dy: 1 }, { dx: -1, dy: 0 }];
+        let dX = 0, dY = 2, dDir = 1; // Start facing right
+
+        function demoRender() {
+            const el = document.getElementById('demoGrid');
+            el.innerHTML = '';
+            for (let y = 0; y < 3; y++) {
+                for (let x = 0; x < 3; x++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'mini-cell';
+                    const v = DEMO_GRID[y][x];
+                    if (v === 1) { cell.classList.add('wall'); cell.textContent = '🌲'; }
+                    else if (v === 'G') { cell.textContent = '💎'; }
+                    else if (v === 'S' && !(dX === x && dY === y)) { cell.textContent = '🚩'; }
+                    if (dX === x && dY === y) {
+                        const p = document.createElement('span');
+                        p.className = 'mini-player';
+                        p.textContent = '🐱';
+                        cell.textContent = '';
+                        cell.appendChild(p);
+                    }
+                    el.appendChild(cell);
+                }
+            }
+        }
+
+        // Sound
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        let audioCtx;
+        function ensureAudio() { if (!audioCtx) audioCtx = new AudioCtx() }
+        function playTone(f, d, t = 'sine', v = 0.1) {
+            ensureAudio(); const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+            o.type = t; o.frequency.value = f; g.gain.value = v;
+            g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + d);
+            o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + d);
+        }
+
+        function demoForward() {
+            const dir = DEMO_DIRS[dDir];
+            const nx = dX + dir.dx, ny = dY + dir.dy;
+            if (nx < 0 || nx >= 3 || ny < 0 || ny >= 3 || DEMO_GRID[ny][nx] === 1) {
+                playTone(150, 0.3, 'sawtooth', 0.1);
+                document.getElementById('demoMsg').textContent = '🧱 かべにぶつかった！';
+                return;
+            }
+            dX = nx; dY = ny;
+            playTone(440, 0.1, 'triangle', 0.1);
+            demoRender();
+            if (DEMO_GRID[dY][dX] === 'G') {
+                playTone(523, 0.2); setTimeout(() => playTone(659, 0.2), 150); setTimeout(() => playTone(784, 0.3), 300);
+                document.getElementById('demoMsg').textContent = '🎉 やったね！宝物をみつけた！すごい！';
+            } else {
+                document.getElementById('demoMsg').textContent = '🐱 いいかんじ！つづけて！';
+            }
+        }
+
+        function demoRight() {
+            dDir = (dDir + 1) % 4;
+            playTone(600, 0.08, 'sine', 0.08);
+            const arrows = ['⬆️上', '➡️みぎ', '⬇️下', '⬅️ひだり'];
+            document.getElementById('demoMsg').textContent = '🔄 ' + arrows[dDir] + 'をむいたよ！';
+            demoRender();
+        }
+
+        function demoLeft() {
+            dDir = (dDir + 3) % 4;
+            playTone(600, 0.08, 'sine', 0.08);
+            const arrows = ['⬆️上', '➡️みぎ', '⬇️下', '⬅️ひだり'];
+            document.getElementById('demoMsg').textContent = '🔄 ' + arrows[dDir] + 'をむいたよ！';
+            demoRender();
+        }
+
+        function demoReset() {
+            dX = 0; dY = 2; dDir = 1;
+            document.getElementById('demoMsg').textContent = '🐱 ネコを💎まで動かそう！';
+            playTone(800, 0.08, 'sine', 0.08);
+            demoRender();
+        }
+
+        // Init
+        demoRender();
+    </script>
+
+</body>
+
+</html>

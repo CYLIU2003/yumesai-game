@@ -5,217 +5,576 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>🐱 コマンドで宝探し！</title>
+    <meta name="description" content="プログラミングで宝探し！子供向けプログラミング学習ゲーム">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
     <style>
         * {
             margin: 0;
             padding: 0;
-            box-sizing: border-box;
+            box-sizing: border-box
         }
 
         body {
-            font-family: 'Segoe UI', 'Hiragino Sans', 'Meiryo', sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Nunito', 'Hiragino Sans', 'Meiryo', sans-serif;
             min-height: 100vh;
+            overflow-x: hidden;
+            color: #333;
+            transition: background 0.6s
+        }
+
+        .screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            width: 100%
+        }
+
+        .screen.active {
+            display: flex
+        }
+
+        /* ===== TITLE ===== */
+        #titleScreen {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            justify-content: center;
+            gap: 20px;
+            position: relative;
+            overflow: hidden
+        }
+
+        .title-float {
+            position: absolute;
+            font-size: 2.5rem;
+            opacity: 0.15;
+            animation: floatUp 6s linear infinite;
+            pointer-events: none
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0
+            }
+
+            10% {
+                opacity: 0.15
+            }
+
+            90% {
+                opacity: 0.15
+            }
+
+            100% {
+                transform: translateY(-10vh) rotate(360deg);
+                opacity: 0
+            }
+        }
+
+        .title-cat {
+            font-size: 6rem;
+            animation: bounce 1s ease infinite alternate
+        }
+
+        @keyframes bounce {
+            0% {
+                transform: translateY(0)
+            }
+
+            100% {
+                transform: translateY(-20px)
+            }
+        }
+
+        .title-text {
+            color: #fff;
+            font-size: 2.8rem;
+            font-weight: 900;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.3);
+            text-align: center
+        }
+
+        .title-sub {
+            color: #e0d0ff;
+            font-size: 1.1rem;
+            text-align: center
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            color: #fff;
+            border: none;
+            padding: 18px 50px;
+            font-size: 1.5rem;
+            font-weight: 900;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(255, 165, 0, 0.4);
+            transition: all 0.2s;
+            font-family: inherit;
+            animation: glow 2s ease infinite alternate
+        }
+
+        .start-btn:hover {
+            transform: scale(1.08);
+            box-shadow: 0 8px 30px rgba(255, 165, 0, 0.6)
+        }
+
+        @keyframes glow {
+            0% {
+                box-shadow: 0 6px 20px rgba(255, 165, 0, 0.4)
+            }
+
+            100% {
+                box-shadow: 0 6px 30px rgba(255, 215, 0, 0.7), 0 0 40px rgba(255, 215, 0, 0.3)
+            }
+        }
+
+        /* ===== LEVEL SELECT ===== */
+        #levelSelect {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            gap: 20px;
+            padding-top: 30px
+        }
+
+        .ls-title {
+            color: #fff;
+            font-size: 2rem;
+            font-weight: 900;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3)
+        }
+
+        .ls-subtitle {
+            color: #aab;
+            font-size: 0.95rem;
+            margin-bottom: 10px
+        }
+
+        .worlds {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            max-width: 500px;
+            width: 100%
+        }
+
+        .world-group {
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 16px;
+            padding: 16px;
+            backdrop-filter: blur(10px)
+        }
+
+        .world-name {
+            color: #fff;
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px
+        }
+
+        .world-levels {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap
+        }
+
+        .level-btn {
+            width: 70px;
+            height: 70px;
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+            font-size: 1.5rem;
+            font-weight: 900;
+            cursor: pointer;
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 20px;
-            color: #333;
+            justify-content: center;
+            gap: 2px;
+            transition: all 0.2s;
+            font-family: inherit
         }
 
-        h1 {
+        .level-btn:hover:not(.locked) {
+            transform: scale(1.1);
+            background: rgba(255, 255, 255, 0.15)
+        }
+
+        .level-btn.locked {
+            opacity: 0.3;
+            cursor: not-allowed
+        }
+
+        .level-btn.cleared {
+            border-color: #4CAF50
+        }
+
+        .level-btn .stars {
+            font-size: 0.6rem;
+            letter-spacing: 1px
+        }
+
+        .ls-back {
+            color: #aab;
+            background: none;
+            border: 2px solid #aab;
+            padding: 10px 30px;
+            border-radius: 30px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+            font-weight: 700;
+            margin-top: 10px
+        }
+
+        .ls-back:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff
+        }
+
+        /* ===== GAME ===== */
+        #gameScreen {
+            padding: 15px;
+            gap: 10px
+        }
+
+        .game-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center
+        }
+
+        .game-title {
             color: #fff;
-            font-size: 2rem;
-            margin-bottom: 5px;
-            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            font-size: 1.4rem;
+            font-weight: 900;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3)
         }
 
-        .subtitle {
-            color: #e0d0ff;
-            font-size: 0.95rem;
-            margin-bottom: 15px;
+        .game-level-badge {
+            background: rgba(255, 255, 255, 0.2);
+            color: #fff;
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 700
+        }
+
+        .coins-display {
+            color: #FFD700;
+            font-size: 1rem;
+            font-weight: 700
+        }
+
+        .back-to-ls {
+            background: none;
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            color: #fff;
+            padding: 6px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-family: inherit;
+            font-weight: 700;
+            transition: all 0.2s
+        }
+
+        .back-to-ls:hover {
+            background: rgba(255, 255, 255, 0.15)
         }
 
         .game-container {
             display: flex;
-            gap: 25px;
+            gap: 20px;
             flex-wrap: wrap;
             justify-content: center;
-            align-items: flex-start;
+            align-items: flex-start
         }
 
-        /* ===== グリッドマップ ===== */
+        /* Speech Bubble */
+        .speech-bubble {
+            background: #fff;
+            border-radius: 16px;
+            padding: 10px 16px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #333;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+            position: relative;
+            max-width: 350px;
+            text-align: center;
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.3s
+        }
+
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-top: 10px solid #fff
+        }
+
+        /* Map */
         .map-section {
             background: #fff;
             border-radius: 16px;
-            padding: 20px;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            padding: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2)
         }
 
         .map-section h2 {
             text-align: center;
-            margin-bottom: 10px;
-            font-size: 1.1rem;
+            margin-bottom: 8px;
+            font-size: 1rem
         }
 
         .grid {
             display: grid;
-            grid-template-columns: repeat(5, 70px);
-            grid-template-rows: repeat(5, 70px);
+            grid-template-columns: repeat(5, 64px);
+            grid-template-rows: repeat(5, 64px);
             gap: 3px;
-            background: #ddd;
             border: 3px solid #aaa;
-            border-radius: 8px;
-            overflow: hidden;
+            border-radius: 10px;
+            overflow: hidden
         }
 
         .cell {
-            width: 70px;
-            height: 70px;
+            width: 64px;
+            height: 64px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 2rem;
-            background: #f0f8e8;
+            font-size: 1.8rem;
             position: relative;
+            transition: background 0.3s
         }
 
         .cell.wall {
-            background: #8B4513;
+            font-size: 1.8rem
         }
 
-        .cell.wall::after {
-            content: '🧱';
+        .player-sprite {
             font-size: 2rem;
-        }
-
-        .player {
-            font-size: 2.2rem;
             transition: all 0.3s ease;
             z-index: 10;
+            display: inline-block
         }
 
-        .level-info {
-            text-align: center;
-            margin-top: 10px;
-            font-size: 1rem;
-            color: #666;
+        .player-sprite.moving {
+            animation: playerBounce 0.3s ease
         }
 
-        .level-info strong {
-            color: #764ba2;
-            font-size: 1.2rem;
+        @keyframes playerBounce {
+            0% {
+                transform: scale(1)
+            }
+
+            50% {
+                transform: scale(1.3)
+            }
+
+            100% {
+                transform: scale(1)
+            }
         }
 
-        /* ===== コマンドパネル ===== */
+        .player-sprite.hit {
+            animation: playerShake 0.4s ease
+        }
+
+        @keyframes playerShake {
+
+            0%,
+            100% {
+                transform: translateX(0)
+            }
+
+            25% {
+                transform: translateX(-5px) rotate(-10deg)
+            }
+
+            75% {
+                transform: translateX(5px) rotate(10deg)
+            }
+        }
+
+        .cell .coin {
+            font-size: 1.4rem;
+            animation: coinSpin 2s linear infinite
+        }
+
+        @keyframes coinSpin {
+            0% {
+                transform: rotateY(0deg)
+            }
+
+            50% {
+                transform: rotateY(180deg)
+            }
+
+            100% {
+                transform: rotateY(360deg)
+            }
+        }
+
+        .coin-collect {
+            animation: coinCollect 0.5s ease forwards
+        }
+
+        @keyframes coinCollect {
+            0% {
+                transform: scale(1);
+                opacity: 1
+            }
+
+            50% {
+                transform: scale(1.5);
+                opacity: 0.8
+            }
+
+            100% {
+                transform: scale(0) translateY(-30px);
+                opacity: 0
+            }
+        }
+
+        /* Command Panel */
         .command-section {
             background: #fff;
             border-radius: 16px;
-            padding: 20px;
+            padding: 16px;
             box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
-            min-width: 260px;
+            min-width: 250px;
+            max-width: 300px
         }
 
         .command-section h2 {
             text-align: center;
-            margin-bottom: 12px;
-            font-size: 1.1rem;
+            margin-bottom: 8px;
+            font-size: 1rem
         }
 
         .command-buttons {
             display: flex;
             flex-direction: column;
-            gap: 8px;
-            margin-bottom: 15px;
+            gap: 6px;
+            margin-bottom: 12px
         }
 
         .cmd-btn {
-            padding: 12px 16px;
+            padding: 10px 14px;
             border: none;
             border-radius: 10px;
-            font-size: 1.05rem;
-            font-weight: bold;
+            font-size: 1rem;
+            font-weight: 700;
             cursor: pointer;
             transition: transform 0.1s, box-shadow 0.1s;
             display: flex;
             align-items: center;
             gap: 8px;
+            font-family: inherit
         }
 
         .cmd-btn:hover {
             transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2)
         }
 
         .cmd-btn:active {
-            transform: translateY(0);
+            transform: translateY(0)
         }
 
         .cmd-forward {
             background: #4CAF50;
-            color: #fff;
+            color: #fff
         }
 
         .cmd-right {
             background: #2196F3;
-            color: #fff;
+            color: #fff
         }
 
         .cmd-left {
             background: #FF9800;
-            color: #fff;
+            color: #fff
         }
 
-        /* ===== プログラムエリア ===== */
+        .cmd-repeat {
+            background: #9C27B0;
+            color: #fff
+        }
+
+        /* Program Area */
         .program-area {
             background: #1e1e2e;
             border-radius: 10px;
-            padding: 12px;
-            min-height: 120px;
-            max-height: 220px;
+            padding: 10px;
+            min-height: 100px;
+            max-height: 200px;
             overflow-y: auto;
-            margin-bottom: 12px;
+            margin-bottom: 10px
         }
 
         .program-area .label {
             color: #aaa;
-            font-size: 0.85rem;
-            margin-bottom: 8px;
+            font-size: 0.8rem;
+            margin-bottom: 6px
         }
 
         .program-list {
             list-style: none;
             display: flex;
             flex-direction: column;
-            gap: 5px;
+            gap: 4px
         }
 
         .program-list li {
-            padding: 7px 12px;
+            padding: 6px 10px;
             border-radius: 6px;
-            font-size: 0.95rem;
-            font-weight: bold;
+            font-size: 0.9rem;
+            font-weight: 700;
             color: #fff;
             display: flex;
             align-items: center;
             gap: 6px;
-            position: relative;
-            cursor: pointer;
+            cursor: grab;
+            transition: all 0.2s;
+            user-select: none
         }
 
         .program-list li:hover {
-            opacity: 0.85;
+            opacity: 0.85
         }
 
         .program-list li .step-num {
             background: rgba(255, 255, 255, 0.25);
             border-radius: 50%;
-            width: 22px;
-            height: 22px;
+            width: 20px;
+            height: 20px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 0.75rem;
+            font-size: 0.7rem
         }
 
         .program-list li .remove-btn {
@@ -224,524 +583,603 @@
             border: none;
             color: #fff;
             border-radius: 50%;
-            width: 20px;
-            height: 20px;
+            width: 18px;
+            height: 18px;
             cursor: pointer;
-            font-size: 0.7rem;
+            font-size: 0.65rem;
             display: flex;
             align-items: center;
-            justify-content: center;
+            justify-content: center
         }
 
         .program-list li .remove-btn:hover {
-            background: #e74c3c;
+            background: #e74c3c
         }
 
         .program-list li.highlight {
             outline: 3px solid #FFD700;
-            outline-offset: 2px;
+            outline-offset: 2px
+        }
+
+        .program-list li.dragging {
+            opacity: 0.4
         }
 
         .cmd-color-forward {
-            background: #388E3C;
+            background: #388E3C
         }
 
         .cmd-color-right {
-            background: #1976D2;
+            background: #1976D2
         }
 
         .cmd-color-left {
-            background: #F57C00;
+            background: #F57C00
         }
 
-        /* ===== アクションボタン ===== */
+        .cmd-color-repeat {
+            background: #7B1FA2
+        }
+
+        /* Action Buttons */
         .action-buttons {
             display: flex;
-            gap: 8px;
+            gap: 6px
         }
 
         .action-btn {
             flex: 1;
-            padding: 12px;
+            padding: 10px;
             border: none;
             border-radius: 10px;
-            font-size: 1rem;
-            font-weight: bold;
+            font-size: 0.95rem;
+            font-weight: 700;
             cursor: pointer;
             transition: transform 0.1s;
+            font-family: inherit
         }
 
         .action-btn:hover {
-            transform: translateY(-2px);
+            transform: translateY(-2px)
         }
 
         .run-btn {
             background: linear-gradient(135deg, #e74c3c, #c0392b);
-            color: #fff;
+            color: #fff
         }
 
         .clear-btn {
             background: #95a5a6;
-            color: #fff;
+            color: #fff
         }
 
         .reset-btn {
             background: #8e44ad;
-            color: #fff;
+            color: #fff
         }
 
-        /* ===== メッセージ ===== */
+        /* Result Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 100;
+            justify-content: center;
+            align-items: center
+        }
+
+        .modal-overlay.active {
+            display: flex
+        }
+
+        .result-modal {
+            background: #fff;
+            border-radius: 24px;
+            padding: 30px 40px;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: modalPop 0.4s ease
+        }
+
+        @keyframes modalPop {
+            0% {
+                transform: scale(0.5);
+                opacity: 0
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1
+            }
+        }
+
+        .result-modal h2 {
+            font-size: 1.8rem;
+            margin-bottom: 8px
+        }
+
+        .result-stars {
+            font-size: 2.5rem;
+            margin: 10px 0
+        }
+
+        .result-msg {
+            font-size: 1rem;
+            color: #666;
+            margin-bottom: 15px
+        }
+
+        .result-btns {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap
+        }
+
+        .result-btns button {
+            padding: 10px 24px;
+            border: none;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+            transition: transform 0.1s
+        }
+
+        .result-btns button:hover {
+            transform: scale(1.05)
+        }
+
+        .btn-retry {
+            background: #95a5a6;
+            color: #fff
+        }
+
+        .btn-next {
+            background: linear-gradient(135deg, #4CAF50, #2E7D32);
+            color: #fff
+        }
+
+        .btn-levels {
+            background: linear-gradient(135deg, #2196F3, #1565C0);
+            color: #fff
+        }
+
+        /* Confetti Canvas */
+        #confettiCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 200
+        }
+
+        /* Message */
         .message {
-            margin-top: 15px;
-            padding: 12px 20px;
+            margin-top: 8px;
+            padding: 10px 16px;
             border-radius: 10px;
-            font-size: 1.1rem;
-            font-weight: bold;
+            font-size: 1rem;
+            font-weight: 700;
             text-align: center;
             display: none;
+            max-width: 500px
         }
 
         .message.success {
             display: block;
             background: #d4edda;
             color: #155724;
-            border: 2px solid #28a745;
+            border: 2px solid #28a745
         }
 
         .message.fail {
             display: block;
             background: #f8d7da;
             color: #721c24;
-            border: 2px solid #dc3545;
+            border: 2px solid #dc3545
         }
 
         .message.info {
             display: block;
             background: #fff3cd;
             color: #856404;
-            border: 2px solid #ffc107;
+            border: 2px solid #ffc107
         }
 
-        /* ===== ヘルプ ===== */
-        .help-box {
-            background: #fff;
-            border-radius: 16px;
-            padding: 18px 22px;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
-            max-width: 740px;
-            margin-top: 15px;
-            font-size: 0.92rem;
-            line-height: 1.7;
+        /* Progress Bar */
+        .progress-bar {
+            width: 100%;
+            max-width: 500px;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 5px
         }
 
-        .help-box h3 {
-            margin-bottom: 8px;
-            color: #764ba2;
+        .progress-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+            background: linear-gradient(90deg, #4CAF50, #8BC34A)
         }
 
-        .help-box ul {
-            padding-left: 20px;
-        }
-
-        .help-box .key {
-            display: inline-block;
-            background: #eee;
-            padding: 2px 8px;
-            border-radius: 5px;
-            font-weight: bold;
-            font-size: 0.95rem;
-        }
-
-        /* ===== レスポンシブ ===== */
-        @media (max-width: 700px) {
+        @media(max-width:700px) {
             .grid {
-                grid-template-columns: repeat(5, 56px);
-                grid-template-rows: repeat(5, 56px);
+                grid-template-columns: repeat(5, 52px);
+                grid-template-rows: repeat(5, 52px)
             }
 
             .cell {
-                width: 56px;
-                height: 56px;
-                font-size: 1.6rem;
+                width: 52px;
+                height: 52px;
+                font-size: 1.4rem
             }
 
-            h1 {
-                font-size: 1.5rem;
+            .title-text {
+                font-size: 2rem
+            }
+
+            .command-section {
+                min-width: auto;
+                max-width: 100%
             }
         }
     </style>
 </head>
 
 <body>
+    <!-- TITLE SCREEN -->
+    <div class="screen active" id="titleScreen">
+        <div class="title-cat">🐱</div>
+        <div class="title-text">コマンドで宝探し！</div>
+        <p class="title-sub">プログラミングをつかって、ネコを宝物💎まで動かそう！</p>
+        <button class="start-btn" id="startBtn" onclick="showLevelSelect()">🎮 ゲームスタート！</button>
+        <a href="tutorial.html"
+            style="color:#e0d0ff;font-size:1rem;font-weight:700;text-decoration:none;padding:8px 24px;border:2px solid rgba(255,255,255,0.3);border-radius:30px;transition:all 0.2s;display:inline-block;"
+            onmouseover="this.style.background='rgba(255,255,255,0.15)'"
+            onmouseout="this.style.background='transparent'">📖 あそびかた</a>
+    </div>
 
-    <h1>🐱 コマンドで宝探し！</h1>
-    <p class="subtitle">プログラミングをつかって、ネコを宝物💎まで動かそう！</p>
+    <!-- LEVEL SELECT -->
+    <div class="screen" id="levelSelect">
+        <div class="ls-title">🗺️ ステージをえらぼう！</div>
+        <p class="ls-subtitle">クリアしたステージには⭐がつくよ</p>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="worlds" id="worldsContainer"></div>
+        <button class="ls-back" onclick="showTitle()">🏠 タイトルにもどる</button>
+    </div>
 
-    <div class="game-container">
-        <!-- マップ -->
-        <div class="map-section">
-            <h2>🗺️ マップ</h2>
-            <div class="grid" id="grid"></div>
-            <div class="level-info">
-                レベル: <strong id="levelDisplay">1</strong> / <span id="maxLevelDisplay">5</span>
+    <!-- GAME SCREEN -->
+    <div class="screen" id="gameScreen">
+        <div class="game-header">
+            <button class="back-to-ls" onclick="showLevelSelect()">◀ もどる</button>
+            <span class="game-title" id="gameTitle"></span>
+            <span class="game-level-badge" id="gameLevelBadge"></span>
+            <span class="coins-display" id="coinsDisplay"></span>
+        </div>
+        <div class="speech-bubble" id="speechBubble">がんばれ！</div>
+        <div class="game-container">
+            <div class="map-section">
+                <h2>🗺️ マップ</h2>
+                <div class="grid" id="grid"></div>
+            </div>
+            <div class="command-section">
+                <h2>🎮 コマンドをえらぼう</h2>
+                <div class="command-buttons" id="commandButtons">
+                    <button class="cmd-btn cmd-forward" onclick="addCommand('forward')">⬆️ まえにすすむ</button>
+                    <button class="cmd-btn cmd-right" onclick="addCommand('right')">➡️ みぎをむく</button>
+                    <button class="cmd-btn cmd-left" onclick="addCommand('left')">⬅️ ひだりをむく</button>
+                </div>
+                <div class="program-area">
+                    <div class="label">📝 きみのプログラム：</div>
+                    <ol class="program-list" id="programList"></ol>
+                </div>
+                <div class="action-buttons">
+                    <button class="action-btn run-btn" id="runBtn" onclick="runProgram()">▶️ じっこう！</button>
+                    <button class="action-btn clear-btn" onclick="clearProgram()">🗑️ けす</button>
+                    <button class="action-btn reset-btn" onclick="resetLevel()">🔄 リセット</button>
+                </div>
             </div>
         </div>
+        <div class="message" id="message"></div>
+    </div>
 
-        <!-- コマンド -->
-        <div class="command-section">
-            <h2>🎮 コマンドをえらぼう</h2>
-            <div class="command-buttons">
-                <button class="cmd-btn cmd-forward" onclick="addCommand('forward')">⬆️ まえにすすむ</button>
-                <button class="cmd-btn cmd-right" onclick="addCommand('right')">➡️ みぎをむく</button>
-                <button class="cmd-btn cmd-left" onclick="addCommand('left')">⬅️ ひだりをむく</button>
-            </div>
-
-            <div class="program-area">
-                <div class="label">📝 きみのプログラム：</div>
-                <ol class="program-list" id="programList"></ol>
-            </div>
-
-            <div class="action-buttons">
-                <button class="action-btn run-btn" id="runBtn" onclick="runProgram()">▶️ じっこう！</button>
-                <button class="action-btn clear-btn" onclick="clearProgram()">🗑️ ぜんぶけす</button>
-                <button class="action-btn reset-btn" onclick="resetLevel()">🔄 やりなおす</button>
+    <!-- RESULT MODAL -->
+    <div class="modal-overlay" id="resultModal">
+        <div class="result-modal">
+            <h2 id="resultTitle"></h2>
+            <div class="result-stars" id="resultStars"></div>
+            <p class="result-msg" id="resultMsg"></p>
+            <div class="result-btns">
+                <button class="btn-retry" onclick="closeModal();resetLevel()">🔄 やりなおす</button>
+                <button class="btn-next" id="btnNext" onclick="goNextLevel()">➡️ つぎへ！</button>
+                <button class="btn-levels" onclick="closeModal();showLevelSelect()">🗺️ ステージ</button>
             </div>
         </div>
     </div>
 
-    <div class="message" id="message"></div>
-
-    <div class="help-box">
-        <h3>📖 あそびかた</h3>
-        <ul>
-            <li>🐱ネコを💎宝物のところまで動かそう！</li>
-            <li><span class="key">⬆️ まえにすすむ</span> → ネコが向いている方向に1マスすすむ</li>
-            <li><span class="key">➡️ みぎをむく</span> → ネコが右を向く（その場で回転）</li>
-            <li><span class="key">⬅️ ひだりをむく</span> → ネコが左を向く（その場で回転）</li>
-            <li>🧱かべ にはぶつかれないよ！</li>
-            <li>コマンドを順番にならべて <span class="key">▶️ じっこう！</span> をおそう</li>
-            <li>コマンドをクリックすると、そのコマンドを消せるよ</li>
-        </ul>
-    </div>
+    <canvas id="confettiCanvas"></canvas>
 
     <script>
-        // ===== 方向の定義 =====
-        const DIRS = [
-            { name: 'up', dx: 0, dy: -1, emoji: '😺', arrow: '⬆️' },
-            { name: 'right', dx: 1, dy: 0, emoji: '😺', arrow: '➡️' },
-            { name: 'down', dx: 0, dy: 1, emoji: '😺', arrow: '⬇️' },
-            { name: 'left', dx: -1, dy: 0, emoji: '😺', arrow: '⬅️' },
+        // ===== SOUND SYSTEM (Web Audio API) =====
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        let audioCtx;
+        function ensureAudio() { if (!audioCtx) audioCtx = new AudioCtx() }
+        function playTone(freq, dur, type = 'sine', vol = 0.15) {
+            ensureAudio(); const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+            o.type = type; o.frequency.value = freq; g.gain.value = vol;
+            g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+            o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + dur);
+        }
+        function sfxClick() { playTone(800, 0.08, 'sine', 0.1) }
+        function sfxMove() { playTone(440, 0.1, 'triangle', 0.1) }
+        function sfxTurn() { playTone(600, 0.08, 'sine', 0.08) }
+        function sfxCoin() { playTone(880, 0.1); setTimeout(() => playTone(1100, 0.15), 100) }
+        function sfxWall() { playTone(150, 0.3, 'sawtooth', 0.12) }
+        function sfxGoal() { [0, 150, 300, 450].forEach((d, i) => setTimeout(() => playTone([523, 659, 784, 1047][i], 0.3, 'sine', 0.12), d)) }
+        function sfxFail() { playTone(300, 0.2, 'sawtooth', 0.1); setTimeout(() => playTone(200, 0.3, 'sawtooth', 0.1), 200) }
+
+        // ===== WORLD THEMES =====
+        const WORLDS = [
+            { name: '🌲 はじまりの森', bg: 'linear-gradient(135deg,#2d5016,#4a7c23)', floor: '#c8e6a0', wall: '🌲', wallBg: '#2d5016', emoji: '🌿🍃🌸🦋' },
+            { name: '🏜️ あつあつさばく', bg: 'linear-gradient(135deg,#c2842f,#e6a840)', floor: '#f5e6c8', wall: '🪨', wallBg: '#8B6914', emoji: '🌵🦎☀️🏜️' },
+            { name: '🌊 わくわくうみ', bg: 'linear-gradient(135deg,#0e4d92,#1a8fc4)', floor: '#b3e0f2', wall: '🪸', wallBg: '#0e4d60', emoji: '🐠🐡🦀🐚' },
+            { name: '🚀 ふしぎうちゅう', bg: 'linear-gradient(135deg,#0a0a2e,#1a1a4e)', floor: '#1e1e3e', wall: '🌑', wallBg: '#333', emoji: '⭐🪐🛸👽' },
+            { name: '🏰 ひみつのおしろ', bg: 'linear-gradient(135deg,#4a1942,#8e2472)', floor: '#e8d0e0', wall: '🧱', wallBg: '#6d1a1a', emoji: '👑🗝️🛡️⚔️' },
         ];
 
-        // ===== レベルデータ =====
-        // 0=道, 1=壁, S=スタート, G=ゴール
+        // ===== DIRECTIONS =====
+        const DIRS = [{ dx: 0, dy: -1 }, { dx: 1, dy: 0 }, { dx: 0, dy: 1 }, { dx: -1, dy: 0 }];
+        const DIR_ARROWS = ['⬆️', '➡️', '⬇️', '⬅️'];
+
+        // ===== LEVEL DATA — all optimal values verified by BFS =====
         const LEVELS = [
-            {
-                // レベル1: まっすぐ進むだけ
-                grid: [
-                    [0, 0, 0, 0, 0],
-                    [0, 1, 1, 1, 0],
-                    ['S', 0, 0, 'G', 0],
-                    [0, 1, 1, 1, 0],
-                    [0, 0, 0, 0, 0],
-                ],
-                startDir: 0, // 上向き→ 実際は右向きに変更
-                hint: '「まえにすすむ」を3回おしてみよう！',
-            },
-            {
-                // レベル2: 曲がる
-                grid: [
-                    [0, 0, 'G', 0, 0],
-                    [0, 0, 0, 0, 0],
-                    [0, 0, 1, 1, 0],
-                    [0, 0, 1, 0, 0],
-                    ['S', 0, 1, 0, 0],
-                ],
-                startDir: 0,
-                hint: 'まえに進んで、みぎを向いて、また進もう！',
-            },
-            {
-                // レベル3: L字
-                grid: [
-                    [0, 0, 0, 0, 'G'],
-                    [0, 1, 1, 0, 0],
-                    [0, 1, 0, 0, 1],
-                    [0, 0, 0, 1, 1],
-                    ['S', 0, 1, 1, 1],
-                ],
-                startDir: 0,
-                hint: 'まず上に進んで、右に曲がろう！',
-            },
-            {
-                // レベル4: ジグザグ
-                grid: [
-                    [0, 0, 0, 0, 'G'],
-                    [0, 1, 1, 1, 0],
-                    [0, 0, 0, 1, 0],
-                    [0, 1, 0, 1, 0],
-                    ['S', 1, 0, 0, 0],
-                ],
-                startDir: 0,
-                hint: 'ジグザグに進む道を見つけよう！',
-            },
-            {
-                // レベル5: 複雑めの道
-                grid: [
-                    [0, 0, 0, 0, 0],
-                    [1, 1, 1, 1, 0],
-                    ['S', 0, 0, 0, 0],
-                    [0, 1, 1, 1, 1],
-                    [0, 0, 0, 0, 'G'],
-                ],
-                startDir: 1,
-                hint: '長い道だ！よく考えてコマンドをならべよう！',
-            },
+            { world: 0, name: 'はじめの一歩', grid: [[0, 0, 0, 0, 0], [0, 1, 1, 1, 0], ['S', 'C', 0, 'G', 0], [0, 1, 1, 1, 0], [0, 0, 0, 0, 0]], startDir: 1, hint: '「まえにすすむ」を3回おしてみよう！', optimal: 3 },
+            { world: 0, name: 'まがりみち', grid: [[0, 1, 0, 0, 0], [0, 1, 0, 1, 0], ['G', 'C', 0, 0, 0], [0, 1, 0, 1, 0], [0, 1, 'S', 0, 0]], startDir: 0, hint: '上にすすんで、ひだりをむいて、またすすもう！', optimal: 5 },
+            { world: 1, name: 'さばくの道', grid: [[0, 0, 'G', 0, 0], ['C', 0, 0, 1, 0], [0, 0, 0, 1, 0], [0, 1, 0, 1, 0], ['S', 0, 0, 0, 0]], startDir: 0, hint: 'まっすぐ上に進んで、みぎに曲がろう！', optimal: 7 },
+            { world: 1, name: 'まよいみち', grid: [[0, 0, 0, 0, 'G'], [0, 1, 1, 0, 'C'], [0, 1, 0, 0, 1], [0, 0, 'C', 1, 0], ['S', 0, 0, 0, 0]], startDir: 0, hint: 'ジグザグに進む道を見つけよう！', optimal: 9 },
+            { world: 2, name: 'うみのぼうけん', grid: [[0, 0, 0, 0, 0], [1, 1, 1, 0, 0], ['S', 'C', 0, 0, 0], [0, 1, 0, 0, 0], [0, 0, 0, 'C', 'G']], startDir: 1, hint: 'みぎに進んで、下に降りよう！', optimal: 7 },
+            { world: 2, name: 'うみのめいろ', grid: [['G', 0, 0, 0, 0], ['C', 0, 1, 0, 0], [0, 0, 1, 0, 0], [0, 1, 1, 'C', 0], [0, 0, 0, 0, 'S']], startDir: 0, hint: '上に進んで左に曲がろう！', optimal: 9 },
+            { world: 3, name: 'スペースウォーク', grid: [[0, 0, 'G', 0, 0], [0, 1, 'C', 1, 0], [0, 1, 0, 0, 0], ['C', 1, 0, 1, 0], ['S', 0, 0, 0, 0]], startDir: 0, hint: '上に進んでから宝をさがそう！', optimal: 7 },
+            { world: 3, name: 'ブラックホール', grid: [['S', 0, 0, 0, 0], [1, 1, 1, 0, 1], [0, 0, 0, 0, 0], [0, 1, 'C', 1, 0], [0, 0, 'C', 0, 'G']], startDir: 1, hint: 'むずかしい道だ！よく考えよう', optimal: 11 },
+            { world: 4, name: 'おしろの入口', grid: [['G', 0, 0, 0, 0], ['C', 0, 1, 1, 0], [0, 0, 1, 0, 0], [0, 1, 1, 0, 0], [0, 'C', 0, 0, 'S']], startDir: 0, hint: '上に進んで左に曲がって城の奥へ！', optimal: 9 },
+            { world: 4, name: 'さいごの宝物', grid: [['G', 0, 0, 0, 0], [0, 'C', 0, 1, 0], [0, 0, 0, 1, 0], [0, 1, 0, 1, 0], [0, 0, 'C', 0, 'S']], startDir: 0, hint: '最後のステージ！ぜんぶの力を出そう！', optimal: 9 },
         ];
 
-        // ===== ゲーム状態 =====
-        let currentLevel = 0;
-        let playerX, playerY, playerDir;
-        let program = [];
-        let isRunning = false;
+        // ===== GAME STATE =====
+        let currentLevel = 0, playerX, playerY, playerDir, program = [], isRunning = false, coinsCollected = 0, totalCoins = 0;
+        let progress = JSON.parse(localStorage.getItem('catquest_progress') || 'null') || { unlocked: 1, stars: {} };
+        function saveProgress() { localStorage.setItem('catquest_progress', JSON.stringify(progress)) }
 
-        // ===== 初期化 =====
-        function initLevel(levelIndex) {
-            currentLevel = levelIndex;
-            const level = LEVELS[levelIndex];
-            program = [];
-            isRunning = false;
+        // ===== SCREEN MANAGEMENT =====
+        function showScreen(id) { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); document.getElementById(id).classList.add('active') }
+        function showTitle() { showScreen('titleScreen'); spawnTitleFloats() }
+        function showLevelSelect() { showScreen('levelSelect'); renderLevelSelect() }
+        function showGame() { showScreen('gameScreen') }
 
-            // スタート位置を見つける
-            for (let y = 0; y < 5; y++) {
-                for (let x = 0; x < 5; x++) {
-                    if (level.grid[y][x] === 'S') {
-                        playerX = x;
-                        playerY = y;
-                    }
-                }
+        // ===== TITLE SCREEN FLOATING EMOJIS =====
+        function spawnTitleFloats() {
+            const ts = document.getElementById('titleScreen');
+            ts.querySelectorAll('.title-float').forEach(e => e.remove());
+            const emojis = ['🐱', '💎', '⭐', '🌟', '🎮', '🏆', '🌲', '🌊', '🚀', '🏰'];
+            for (let i = 0; i < 12; i++) {
+                const d = document.createElement('div'); d.className = 'title-float';
+                d.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                d.style.left = Math.random() * 90 + '%'; d.style.animationDelay = Math.random() * 6 + 's';
+                d.style.animationDuration = (5 + Math.random() * 4) + 's'; ts.appendChild(d);
             }
-            playerDir = level.startDir;
-
-            document.getElementById('levelDisplay').textContent = levelIndex + 1;
-            document.getElementById('maxLevelDisplay').textContent = LEVELS.length;
-            showMessage('info', `💡 ヒント: ${level.hint}`);
-            renderGrid();
-            renderProgram();
         }
 
-        // ===== グリッド描画 =====
+        // ===== LEVEL SELECT =====
+        function renderLevelSelect() {
+            const c = document.getElementById('worldsContainer'); c.innerHTML = '';
+            let cleared = Object.keys(progress.stars).length;
+            document.getElementById('progressFill').style.width = (cleared / LEVELS.length * 100) + '%';
+            WORLDS.forEach((w, wi) => {
+                const g = document.createElement('div'); g.className = 'world-group';
+                g.innerHTML = `<div class="world-name">${w.name}</div><div class="world-levels" id="wl-${wi}"></div>`;
+                c.appendChild(g);
+                const wl = g.querySelector('.world-levels');
+                LEVELS.forEach((lv, li) => {
+                    if (lv.world !== wi) return;
+                    const btn = document.createElement('button'); btn.className = 'level-btn';
+                    const unlocked = li < progress.unlocked;
+                    const stars = progress.stars[li] || 0;
+                    if (!unlocked) btn.classList.add('locked');
+                    if (stars > 0) btn.classList.add('cleared');
+                    btn.innerHTML = `${li + 1}<span class="stars">${stars > 0 ? '⭐'.repeat(stars) + '☆'.repeat(3 - stars) : '---'}</span>`;
+                    if (unlocked) btn.onclick = () => { sfxClick(); startLevel(li) };
+                    wl.appendChild(btn);
+                });
+            });
+        }
+
+        // ===== START LEVEL =====
+        function startLevel(li) {
+            currentLevel = li; const lv = LEVELS[li]; const w = WORLDS[lv.world];
+            program = []; isRunning = false; coinsCollected = 0; totalCoins = 0;
+            // Count coins
+            for (let y = 0; y < 5; y++)for (let x = 0; x < 5; x++)if (lv.grid[y][x] === 'C') totalCoins++;
+            // Find start
+            for (let y = 0; y < 5; y++)for (let x = 0; x < 5; x++)if (lv.grid[y][x] === 'S') { playerX = x; playerY = y }
+            playerDir = lv.startDir;
+            // UI
+            document.body.style.background = w.bg;
+            document.getElementById('gameTitle').textContent = w.name.split(' ')[0] + ' ' + lv.name;
+            document.getElementById('gameLevelBadge').textContent = `レベル ${li + 1}/${LEVELS.length}`;
+            updateCoinsDisplay();
+            setSpeech('💡 ' + lv.hint);
+            showGame(); renderGrid(); renderProgram(); hideMessage();
+        }
+
+        function updateCoinsDisplay() { document.getElementById('coinsDisplay').textContent = totalCoins > 0 ? `⭐ ${coinsCollected}/${totalCoins}` : '' }
+
+        // ===== SPEECH BUBBLE =====
+        const SPEECHES_IDLE = ['がんばれ！🐱', 'どうする？🤔', 'コマンドをえらんでね！', 'きみならできる！💪'];
+        function setSpeech(t) { document.getElementById('speechBubble').textContent = t }
+        function randomSpeech() { setSpeech(SPEECHES_IDLE[Math.floor(Math.random() * SPEECHES_IDLE.length)]) }
+
+        // ===== GRID RENDERING =====
+        let coinState = {};
         function renderGrid() {
-            const gridEl = document.getElementById('grid');
-            gridEl.innerHTML = '';
-            const level = LEVELS[currentLevel];
-
+            const el = document.getElementById('grid'); el.innerHTML = '';
+            const lv = LEVELS[currentLevel]; const w = WORLDS[lv.world];
             for (let y = 0; y < 5; y++) {
                 for (let x = 0; x < 5; x++) {
-                    const cell = document.createElement('div');
-                    cell.className = 'cell';
-                    const val = level.grid[y][x];
-
-                    if (val === 1) {
-                        cell.classList.add('wall');
-                    } else if (val === 'G') {
-                        cell.textContent = '💎';
-                    } else if (val === 'S' && !(playerX === x && playerY === y)) {
-                        cell.textContent = '🚩';
+                    const cell = document.createElement('div'); cell.className = 'cell';
+                    const v = lv.grid[y][x];
+                    cell.style.background = v === 1 ? w.wallBg : w.floor;
+                    if (v === 1) { cell.textContent = w.wall }
+                    else if (v === 'G') { cell.textContent = '💎' }
+                    else if (v === 'C' && !coinState[`${currentLevel}-${x}-${y}`]) {
+                        const cs = document.createElement('span'); cs.className = 'coin'; cs.textContent = '⭐'; cell.appendChild(cs);
                     }
-
-                    // プレイヤーを描画
+                    else if (v === 'S' && !(playerX === x && playerY === y)) { cell.textContent = '🚩' }
                     if (playerX === x && playerY === y) {
-                        const playerEl = document.createElement('span');
-                        playerEl.className = 'player';
-                        playerEl.id = 'player';
-                        // 方向に応じた回転
-                        const rotation = playerDir * 90;
-                        playerEl.style.transform = `rotate(${rotation}deg)`;
-                        playerEl.textContent = '🐱';
-                        cell.textContent = '';
-                        cell.appendChild(playerEl);
+                        const p = document.createElement('span'); p.className = 'player-sprite'; p.id = 'player';
+                        p.textContent = '🐱'; cell.textContent = ''; cell.appendChild(p);
                     }
-
-                    gridEl.appendChild(cell);
+                    el.appendChild(cell);
                 }
             }
         }
 
-        // ===== コマンド追加 =====
+        // ===== COMMANDS =====
         function addCommand(type) {
-            if (isRunning) return;
-            if (program.length >= 20) {
-                showMessage('info', '⚠️ コマンドは20個までだよ！');
-                return;
-            }
-            program.push(type);
-            renderProgram();
-            hideMessage();
+            if (isRunning) return; sfxClick();
+            if (program.length >= 20) { showMessage('info', '⚠️ コマンドは20個までだよ！'); return }
+            program.push(type); renderProgram(); hideMessage(); randomSpeech();
         }
+        function removeCommand(i) { if (isRunning) return; sfxClick(); program.splice(i, 1); renderProgram() }
+        function clearProgram() { if (isRunning) return; sfxClick(); program = []; renderProgram(); hideMessage(); setSpeech('ぜんぶ消したよ！もう一回考えよう🤔') }
+        function resetLevel() { if (isRunning) return; sfxClick(); coinState = {}; startLevel(currentLevel) }
 
-        // ===== コマンド削除 =====
-        function removeCommand(index) {
-            if (isRunning) return;
-            program.splice(index, 1);
-            renderProgram();
-        }
-
-        // ===== プログラム描画 =====
+        // ===== DRAG & DROP =====
+        let dragIdx = null;
         function renderProgram() {
-            const list = document.getElementById('programList');
-            list.innerHTML = '';
+            const list = document.getElementById('programList'); list.innerHTML = '';
             program.forEach((cmd, i) => {
-                const li = document.createElement('li');
-                li.id = `cmd-${i}`;
-                let label, colorClass;
-                switch (cmd) {
-                    case 'forward':
-                        label = '⬆️ まえにすすむ';
-                        colorClass = 'cmd-color-forward';
-                        break;
-                    case 'right':
-                        label = '➡️ みぎをむく';
-                        colorClass = 'cmd-color-right';
-                        break;
-                    case 'left':
-                        label = '⬅️ ひだりをむく';
-                        colorClass = 'cmd-color-left';
-                        break;
-                }
-                li.className = colorClass;
-                li.innerHTML = `<span class="step-num">${i + 1}</span> ${label}
-          <button class="remove-btn" onclick="event.stopPropagation(); removeCommand(${i})" title="けす">✕</button>`;
-                li.onclick = () => removeCommand(i);
+                const li = document.createElement('li'); li.id = `cmd-${i}`;
+                let label, cc;
+                if (cmd === 'forward') { label = '⬆️ まえにすすむ'; cc = 'cmd-color-forward' }
+                else if (cmd === 'right') { label = '➡️ みぎをむく'; cc = 'cmd-color-right' }
+                else { label = '⬅️ ひだりをむく'; cc = 'cmd-color-left' }
+                li.className = cc; li.draggable = true;
+                li.innerHTML = `<span class="step-num">${i + 1}</span>${label}<button class="remove-btn" onclick="event.stopPropagation();removeCommand(${i})" title="けす">✕</button>`;
+                li.ondragstart = e => { dragIdx = i; li.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move' };
+                li.ondragend = () => { li.classList.remove('dragging'); dragIdx = null };
+                li.ondragover = e => { e.preventDefault(); e.dataTransfer.dropEffect = 'move' };
+                li.ondrop = e => { e.preventDefault(); if (dragIdx !== null && dragIdx !== i) { const item = program.splice(dragIdx, 1)[0]; program.splice(i, 0, item); renderProgram() } };
                 list.appendChild(li);
             });
         }
 
-        // ===== プログラム実行 =====
+        // ===== RUN PROGRAM =====
         async function runProgram() {
             if (isRunning) return;
-            if (program.length === 0) {
-                showMessage('info', '⚠️ コマンドをまず追加してね！');
-                return;
-            }
-
-            isRunning = true;
-            document.getElementById('runBtn').disabled = true;
-            hideMessage();
-
-            // スタート位置にリセット
-            const level = LEVELS[currentLevel];
-            for (let y = 0; y < 5; y++) {
-                for (let x = 0; x < 5; x++) {
-                    if (level.grid[y][x] === 'S') {
-                        playerX = x;
-                        playerY = y;
-                    }
-                }
-            }
-            playerDir = level.startDir;
-            renderGrid();
-
-            await sleep(400);
+            if (program.length === 0) { showMessage('info', '⚠️ コマンドをまず追加してね！'); setSpeech('コマンドがないよ！ボタンをおしてね'); return }
+            isRunning = true; document.getElementById('runBtn').disabled = true; hideMessage();
+            // Reset position
+            const lv = LEVELS[currentLevel]; coinState = {}; coinsCollected = 0; updateCoinsDisplay();
+            for (let y = 0; y < 5; y++)for (let x = 0; x < 5; x++)if (lv.grid[y][x] === 'S') { playerX = x; playerY = y }
+            playerDir = lv.startDir; renderGrid();
+            setSpeech('じっこうちゅう…🏃'); await sleep(400);
 
             for (let i = 0; i < program.length; i++) {
-                // コマンドをハイライト
-                highlightCommand(i);
-                await sleep(100);
-
+                highlightCmd(i); await sleep(80);
                 const cmd = program[i];
                 if (cmd === 'forward') {
-                    const dir = DIRS[playerDir];
-                    const nx = playerX + dir.dx;
-                    const ny = playerY + dir.dy;
-
-                    // 壁・範囲外チェック
-                    if (nx < 0 || nx >= 5 || ny < 0 || ny >= 5 || level.grid[ny][nx] === 1) {
-                        renderGrid();
-                        await sleep(300);
-                        showMessage('fail', '🧱 かべにぶつかった！ コマンドを見なおそう');
-                        endRun();
-                        return;
+                    const d = DIRS[playerDir], nx = playerX + d.dx, ny = playerY + d.dy;
+                    if (nx < 0 || nx >= 5 || ny < 0 || ny >= 5 || lv.grid[ny][nx] === 1) {
+                        sfxWall(); renderGrid();
+                        const p = document.getElementById('player'); if (p) p.classList.add('hit');
+                        await sleep(400); sfxFail();
+                        showMessage('fail', '🧱 かべにぶつかった！コマンドを見なおそう');
+                        setSpeech('いたた！🧱 もう一回かんがえよう'); endRun(); return;
                     }
-
-                    playerX = nx;
-                    playerY = ny;
-                } else if (cmd === 'right') {
-                    playerDir = (playerDir + 1) % 4;
-                } else if (cmd === 'left') {
-                    playerDir = (playerDir + 3) % 4;
-                }
-
-                renderGrid();
-                await sleep(450);
-
-                // ゴール判定
-                if (level.grid[playerY][playerX] === 'G') {
-                    showMessage('success', '🎉 やったね！宝物をみつけた！ すごい！');
-                    await sleep(1500);
-
-                    if (currentLevel < LEVELS.length - 1) {
-                        showMessage('success', '🎉 つぎのレベルへ！');
-                        await sleep(1000);
-                        initLevel(currentLevel + 1);
-                    } else {
-                        showMessage('success', '🏆 ぜんぶのレベルをクリアしたよ！ キミはプログラミングの天才だ！ 🏆');
+                    playerX = nx; playerY = ny; sfxMove(); renderGrid();
+                    const p = document.getElementById('player'); if (p) p.classList.add('moving');
+                    // Coin check
+                    if (lv.grid[ny][nx] === 'C' && !coinState[`${currentLevel}-${nx}-${ny}`]) {
+                        coinState[`${currentLevel}-${nx}-${ny}`] = true; coinsCollected++;
+                        updateCoinsDisplay(); sfxCoin(); setSpeech('⭐ ゲット！');
                     }
-                    endRun();
-                    return;
+                } else if (cmd === 'right') { playerDir = (playerDir + 1) % 4; sfxTurn(); renderGrid() }
+                else if (cmd === 'left') { playerDir = (playerDir + 3) % 4; sfxTurn(); renderGrid() }
+                await sleep(400);
+                // Goal check
+                if (lv.grid[playerY][playerX] === 'G') {
+                    sfxGoal();
+                    const stars = calcStars(program.length, lv.optimal);
+                    // Save progress
+                    if (!progress.stars[currentLevel] || progress.stars[currentLevel] < stars) progress.stars[currentLevel] = stars;
+                    if (currentLevel + 1 >= progress.unlocked) progress.unlocked = Math.min(currentLevel + 2, LEVELS.length);
+                    saveProgress();
+                    await sleep(500); launchConfetti(); showResult(stars);
+                    endRun(); return;
                 }
             }
-
-            // 全コマンド終了、ゴールに着いていない
-            showMessage('fail', '😿 たどりつけなかった… もう少しコマンドを足してみよう！');
-            endRun();
+            sfxFail(); showMessage('fail', '😿 たどりつけなかった…もっとコマンドを足してみよう！');
+            setSpeech('おしい！もうちょっとだ！💪'); endRun();
         }
 
-        function highlightCommand(index) {
-            document.querySelectorAll('.program-list li').forEach(li => li.classList.remove('highlight'));
-            const el = document.getElementById(`cmd-${index}`);
-            if (el) {
-                el.classList.add('highlight');
-                el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        function calcStars(used, optimal) { if (used <= optimal) return 3; if (used <= optimal + 3) return 2; return 1 }
+        function highlightCmd(i) { document.querySelectorAll('.program-list li').forEach(l => l.classList.remove('highlight')); const e = document.getElementById(`cmd-${i}`); if (e) { e.classList.add('highlight'); e.scrollIntoView({ behavior: 'smooth', block: 'nearest' }) } }
+        function endRun() { isRunning = false; document.getElementById('runBtn').disabled = false; document.querySelectorAll('.program-list li').forEach(l => l.classList.remove('highlight')) }
+
+        // ===== RESULT MODAL =====
+        function showResult(stars) {
+            const m = document.getElementById('resultModal'); m.classList.add('active');
+            document.getElementById('resultTitle').textContent = stars === 3 ? '🏆 パーフェクト！' : stars === 2 ? '🎉 すごい！' : '✨ クリア！';
+            document.getElementById('resultStars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+            const coinMsg = totalCoins > 0 ? `\n⭐コイン: ${coinsCollected}/${totalCoins}` : '';
+            const lv = LEVELS[currentLevel];
+            document.getElementById('resultMsg').textContent = `${program.length}コマンドでクリア！（ベスト: ${lv.optimal}）${coinMsg}`;
+            document.getElementById('btnNext').style.display = currentLevel < LEVELS.length - 1 ? 'inline-block' : 'none';
+            if (currentLevel >= LEVELS.length - 1) document.getElementById('resultTitle').textContent = '🏆 ぜんぶクリア！天才プログラマー！';
+        }
+        function closeModal() { document.getElementById('resultModal').classList.remove('active') }
+        function goNextLevel() { closeModal(); if (currentLevel < LEVELS.length - 1) startLevel(currentLevel + 1) }
+
+        // ===== CONFETTI =====
+        function launchConfetti() {
+            const cv = document.getElementById('confettiCanvas'), ctx = cv.getContext('2d');
+            cv.width = window.innerWidth; cv.height = window.innerHeight;
+            const particles = []; const colors = ['#ff6b6b', '#ffd93d', '#6bcb77', '#4d96ff', '#ff6bcb', '#c084fc'];
+            for (let i = 0; i < 120; i++)particles.push({ x: cv.width / 2 + Math.random() * 200 - 100, y: cv.height / 2, vx: Math.random() * 12 - 6, vy: Math.random() * -14 - 4, size: Math.random() * 8 + 4, color: colors[Math.floor(Math.random() * colors.length)], rot: Math.random() * 360, rv: Math.random() * 10 - 5, life: 1 });
+            let frame = 0;
+            function draw() {
+                ctx.clearRect(0, 0, cv.width, cv.height); let alive = false;
+                particles.forEach(p => {
+                    if (p.life <= 0) return; alive = true; p.x += p.vx; p.y += p.vy; p.vy += 0.3; p.rot += p.rv; p.life -= 0.012;
+                    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot * Math.PI / 180); ctx.globalAlpha = p.life;
+                    ctx.fillStyle = p.color; ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size); ctx.restore();
+                });
+                if (alive && frame++ < 180) requestAnimationFrame(draw); else ctx.clearRect(0, 0, cv.width, cv.height);
             }
+            draw();
         }
 
-        function endRun() {
-            isRunning = false;
-            document.getElementById('runBtn').disabled = false;
-            document.querySelectorAll('.program-list li').forEach(li => li.classList.remove('highlight'));
-        }
+        // ===== UTILITIES =====
+        function sleep(ms) { return new Promise(r => setTimeout(r, ms)) }
+        function showMessage(t, txt) { const m = document.getElementById('message'); m.className = `message ${t}`; m.textContent = txt }
+        function hideMessage() { const m = document.getElementById('message'); m.className = 'message'; m.textContent = '' }
 
-        // ===== ユーティリティ =====
-        function sleep(ms) {
-            return new Promise(resolve => setTimeout(resolve, ms));
-        }
-
-        function clearProgram() {
-            if (isRunning) return;
-            program = [];
-            renderProgram();
-            hideMessage();
-        }
-
-        function resetLevel() {
-            if (isRunning) return;
-            initLevel(currentLevel);
-        }
-
-        function showMessage(type, text) {
-            const msg = document.getElementById('message');
-            msg.className = `message ${type}`;
-            msg.textContent = text;
-        }
-
-        function hideMessage() {
-            const msg = document.getElementById('message');
-            msg.className = 'message';
-            msg.textContent = '';
-        }
-
-        // ===== ゲーム開始 =====
-        initLevel(0);
+        // ===== INIT =====
+        spawnTitleFloats();
     </script>
 </body>
 
